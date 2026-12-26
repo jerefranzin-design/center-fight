@@ -19,29 +19,7 @@ horario();setInterval(horario,60000);
 /* entradas, uma vez só */
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("v");io.unobserve(e.target)}}),{threshold:.15});
 $$(".sobe,.ft,.semana").forEach(e=>io.observe(e));
-
-/* tire o elefante do centro: ele avança sozinho, cada toque empurra de volta */
-const arena=$("#arena"),bicho=$("#bicho"),nome=$("#nome"),placar=$("#placar"),pedir=$("#pedir");
-let luta="muay thai",pos=0,vis=0,modo="parado",t0=0,ult=0,tempo=0,ultimo=0;
-const seg=()=>tempo.toFixed(1).replace(".",",")+" segundos";
-function pedido(){pedir.textContent="Quero treinar "+luta;pedir.href=link(`Olá! Vi o site da Center Fight e quero treinar ${luta}.`+(modo=="ganhou"?calmo?" Já tirei o elefante do centro.":` Já tirei o elefante do centro em ${seg()}.`:""))}
-function escreve(){nome.textContent=luta=="personal fight"?"Personal":luta[0].toUpperCase()+luta.slice(1);nome.removeAttribute("transform");const w=nome.getBBox().width,k=Math.min(1,505/w);nome.setAttribute("transform",`scale(${k.toFixed(3)} ${Math.max(k,.78).toFixed(3)})`)}
-function poe(){const W=arena.clientWidth,b=bicho.clientWidth;bicho.style.transform=`translateX(${vis<0?vis*(W+b)/2*1.08:vis*(W+b)/2*1.08}px)`}
-function volta(){modo="parado";pos=0;arena.classList.remove("ganhou","jogando");$("#dica").textContent="Toque para empurrar";anda()}
-function fim(m){modo=m;ultimo=performance.now();arena.classList.remove("jogando");
- if(m=="ganhou"){pos=-1;arena.classList.add("ganhou");placar.textContent=calmo?"Você tirou o elefante do centro.":`Você tirou o elefante do centro em ${seg()}.`}else{pos=1;placar.textContent="Ele passou por você. Tente de novo, sem parar de empurrar."}
- $("#dica").textContent="Tentar de novo";pedido()}
-let rodando=0;
-function anda(){if(!rodando){rodando=1;ult=performance.now();requestAnimationFrame(passo)}}
-function passo(t){const dt=Math.min(.05,(t-ult)/1000);ult=t;
- if(modo=="jogando"&&!calmo){tempo+=dt;pos+=dt*(tempo<7?.2:.11);if(pos>=1)fim("perdeu")} // depois de 7 s ele cansa
- vis+=(pos-vis)*(calmo?1:1-Math.exp(-dt*16));if(Math.abs(pos-vis)<.0005)vis=pos;poe();
- if(modo=="jogando"&&!calmo||vis!=pos)requestAnimationFrame(passo);else rodando=0}
-arena.addEventListener("click",()=>{
- if(modo=="ganhou"||modo=="perdeu"){if(performance.now()-ultimo>700){volta();placar.textContent="Ele voltou para o centro.";pedido()}return}
- if(modo=="parado"){modo="jogando";tempo=0;arena.classList.add("jogando");placar.textContent="Empurre!"}
- pos-=.085;bicho.classList.remove("toma");void bicho.getBoundingClientRect();bicho.classList.add("toma");
- if(navigator.vibrate)try{navigator.vibrate(12)}catch{}
- if(pos<=-1)fim("ganhou");anda()});
-$$(".lutas button").forEach(b=>b.onclick=()=>{$$(".lutas button").forEach(x=>x.setAttribute("aria-pressed",x==b));luta=b.dataset.l;escreve();pedido()});
-escreve();pedido();document.fonts&&document.fonts.load("italic 800 150px OSI").then(escreve);addEventListener("resize",poe);
+/* o que tem: os itens entram uma vez */
+;(()=>{const s=document.querySelector(".oq"),g=s&&s.querySelector(".oq__g");if(!g||!("IntersectionObserver" in window))return;s.classList.add("esp");const o=new IntersectionObserver(([e])=>{if(e.isIntersecting){o.disconnect();s.classList.remove("esp")}},{threshold:.12});o.observe(g)})();
+/* barra do topo: logo pequena depois da logo grande e menu de tela cheia no celular */
+;(()=>{const b=document.querySelector(".bx"),h=b.querySelector(".bx__h"),m=document.getElementById("bx-menu"),t=document.querySelector(".topo"),a=v=>{m.hidden=!v;h.setAttribute("aria-expanded",v);h.setAttribute("aria-label",v?"Fechar menu":"Abrir menu");document.body.style.overflow=v?"hidden":"";r()},r=()=>b.classList.toggle("on",!m.hidden||scrollY>t.offsetHeight*.6);h.addEventListener("click",()=>a(m.hidden));m.querySelectorAll("a").forEach(x=>x.addEventListener("click",()=>a(false)));addEventListener("keydown",e=>{if(e.key=="Escape"&&!m.hidden){a(false);h.focus()}});matchMedia("(min-width:901px)").addEventListener("change",e=>{if(e.matches&&!m.hidden)a(false)});addEventListener("scroll",r,{passive:true});r()})();
